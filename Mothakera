@@ -1,0 +1,411 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>منظم الجداول الذكي</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+        }
+
+        h1 {
+            text-align: center;
+            color: #333;
+            margin-bottom: 10px;
+            font-size: 2.5em;
+        }
+
+        h1 span {
+            color: #667eea;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #666;
+            margin-bottom: 30px;
+        }
+
+        .add-section {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 15px;
+            margin-bottom: 30px;
+        }
+
+        .form-group {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        input, select {
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            font-size: 16px;
+            transition: border-color 0.3s;
+        }
+
+        input:focus, select:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        #taskInput {
+            flex: 2;
+            min-width: 200px;
+        }
+
+        #timeInput {
+            flex: 1;
+            min-width: 150px;
+        }
+
+        #daySelect {
+            flex: 1;
+            min-width: 130px;
+        }
+
+        button {
+            padding: 12px 25px;
+            background: #667eea;
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 16px;
+            cursor: pointer;
+            transition: background 0.3s, transform 0.2s;
+            font-weight: bold;
+        }
+
+        button:hover {
+            background: #5a67d8;
+            transform: translateY(-2px);
+        }
+
+        button:active {
+            transform: translateY(0);
+        }
+
+        .controls {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+
+        .btn-secondary {
+            background: #e0e0e0;
+            color: #333;
+        }
+
+        .btn-secondary:hover {
+            background: #d0d0d0;
+        }
+
+        .btn-danger {
+            background: #e74c3c;
+        }
+
+        .btn-danger:hover {
+            background: #c0392b;
+        }
+
+        .day-section {
+            background: #f8f9fa;
+            border-radius: 15px;
+            padding: 20px;
+            margin-bottom: 20px;
+            border-right: 5px solid #667eea;
+        }
+
+        .day-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+
+        .day-title {
+            font-size: 1.4em;
+            font-weight: bold;
+            color: #333;
+        }
+
+        .task-count {
+            background: #667eea;
+            color: white;
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-size: 0.9em;
+        }
+
+        .task-list {
+            list-style: none;
+        }
+
+        .task-item {
+            background: white;
+            padding: 15px;
+            margin-bottom: 10px;
+            border-radius: 10px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+            transition: transform 0.2s;
+        }
+
+        .task-item:hover {
+            transform: translateX(-5px);
+        }
+
+        .task-info {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            flex: 1;
+        }
+
+        .task-time {
+            background: #667eea;
+            color: white;
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-weight: bold;
+            min-width: 70px;
+            text-align: center;
+        }
+
+        .task-name {
+            font-size: 1.1em;
+        }
+
+        .task-actions {
+            display: flex;
+            gap: 8px;
+        }
+
+        .btn-small {
+            padding: 8px 15px;
+            font-size: 14px;
+        }
+
+        .completed {
+            text-decoration: line-through;
+            opacity: 0.6;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 40px;
+            color: #999;
+        }
+
+        .empty-state p {
+            font-size: 1.2em;
+        }
+
+        @media (max-width: 600px) {
+            .form-group {
+                flex-direction: column;
+            }
+            
+            .task-item {
+                flex-direction: column;
+                gap: 10px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>📋 منظم <span>الجداول</span></h1>
+        <p class="subtitle">نظم وقتك بذكاء - رتب مهامك حسب الأيام والأوقات</p>
+        
+        <div class="add-section">
+            <div class="form-group">
+                <input type="text" id="taskInput" placeholder="✏️ اكتب المهمة هنا...">
+                <input type="time" id="timeInput" value="09:00">
+                <select id="daySelect">
+                    <option value="السبت">السبت</option>
+                    <option value="الأحد">الأحد</option>
+                    <option value="الاثنين">الاثنين</option>
+                    <option value="الثلاثاء">الثلاثاء</option>
+                    <option value="الأربعاء">الأربعاء</option>
+                    <option value="الخميس">الخميس</option>
+                    <option value="الجمعة">الجمعة</option>
+                </select>
+                <button onclick="addTask()">➕ أضف للمهمة</button>
+            </div>
+        </div>
+
+        <div class="controls">
+            <button class="btn-secondary" onclick="sortAllTasks()">🔢 ترتيب حسب الوقت</button>
+            <button class="btn-danger" onclick="clearAllTasks()">🗑️ حذف الكل</button>
+        </div>
+
+        <div id="scheduleContainer"></div>
+    </div>
+
+    <script>
+        // استرجاع البيانات من localStorage أو إنشاء بيانات افتراضية
+        let schedule = JSON.parse(localStorage.getItem('schedule')) || {
+            'السبت': [],
+            'الأحد': [],
+            'الاثنين': [],
+            'الثلاثاء': [],
+            'الأربعاء': [],
+            'الخميس': [],
+            'الجمعة': []
+        };
+
+        // حفظ البيانات
+        function saveData() {
+            localStorage.setItem('schedule', JSON.stringify(schedule));
+        }
+
+        // إضافة مهمة جديدة
+        function addTask() {
+            const taskInput = document.getElementById('taskInput');
+            const timeInput = document.getElementById('timeInput');
+            const daySelect = document.getElementById('daySelect');
+            
+            const taskName = taskInput.value.trim();
+            const taskTime = timeInput.value;
+            const taskDay = daySelect.value;
+            
+            if (!taskName) {
+                alert('⚠️ الرجاء كتابة اسم المهمة');
+                return;
+            }
+            
+            schedule[taskDay].push({
+                name: taskName,
+                time: taskTime,
+                completed: false
+            });
+            
+            taskInput.value = '';
+            timeInput.value = '09:00';
+            
+            saveData();
+            renderSchedule();
+        }
+
+        // حذف مهمة
+        function deleteTask(day, index) {
+            if (confirm('هل أنت متأكد من حذف هذه المهمة؟')) {
+                schedule[day].splice(index, 1);
+                saveData();
+                renderSchedule();
+            }
+        }
+
+        // تبديل حالة الإكمال
+        function toggleComplete(day, index) {
+            schedule[day][index].completed = !schedule[day][index].completed;
+            saveData();
+            renderSchedule();
+        }
+
+        // ترتيب كل المهام
+        function sortAllTasks() {
+            for (let day in schedule) {
+                schedule[day].sort((a, b) => a.time.localeCompare(b.time));
+            }
+            saveData();
+            renderSchedule();
+        }
+
+        // حذف كل المهام
+        function clearAllTasks() {
+            if (confirm('⚠️ هل أنت متأكد من حذف جميع المهام؟ لا يمكن التراجع!')) {
+                for (let day in schedule) {
+                    schedule[day] = [];
+                }
+                saveData();
+                renderSchedule();
+            }
+        }
+
+        // عرض الجدول
+        function renderSchedule() {
+            const container = document.getElementById('scheduleContainer');
+            let html = '';
+            
+            for (let day in schedule) {
+                const tasks = schedule[day].sort((a, b) => a.time.localeCompare(b.time));
+                
+                html += `
+                    <div class="day-section">
+                        <div class="day-header">
+                            <div class="day-title">📅 ${day}</div>
+                            <div class="task-count">${tasks.length} مهام</div>
+                        </div>
+                `;
+                
+                if (tasks.length === 0) {
+                    html += '<div class="empty-state"><p>🎯 لا توجد مهام - يوم حر!</p></div>';
+                } else {
+                    html += '<ul class="task-list">';
+                    tasks.forEach((task, index) => {
+                        html += `
+                            <li class="task-item">
+                                <div class="task-info">
+                                    <span class="task-time">🕐 ${task.time}</span>
+                                    <span class="task-name ${task.completed ? 'completed' : ''}">
+                                        ${task.completed ? '✅ ' : ''}${task.name}
+                                    </span>
+                                </div>
+                                <div class="task-actions">
+                                    <button class="btn-small" onclick="toggleComplete('${day}', ${index})">
+                                        ${task.completed ? '↩️' : '✅'}
+                                    </button>
+                                    <button class="btn-small btn-danger" onclick="deleteTask('${day}', ${index})">
+                                        🗑️
+                                    </button>
+                                </div>
+                            </li>
+                        `;
+                    });
+                    html += '</ul>';
+                }
+                
+                html += '</div>';
+            }
+            
+            container.innerHTML = html;
+        }
+
+        // إضافة المهمة بالضغط على Enter
+        document.getElementById('taskInput').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                addTask();
+            }
+        });
+
+        // عرض الجدول عند تحميل الصفحة
+        renderSchedule();
+    </script>
+</body>
+</html>
